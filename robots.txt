@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://oguzhanozkilic.github.io/sitemap.xml

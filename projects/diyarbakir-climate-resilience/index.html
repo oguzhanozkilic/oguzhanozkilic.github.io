@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Climate-Resilient Diyarbakır: Drought, Heat, Flood and Solar GIS Analysis | Oğuzhan Özkılıç</title>
+<meta name="claude:search" content="Case study page of a GIS climate risk analysis for a Turkish province. Readers compare two drought maps with a slider, browse full analysis map sheets and read the automated ArcGIS pipeline behind them. White layout with large maps, key figures and step rows.">
+<meta name="description" content="GIS case study: drought trend (SPI-12, CHIRPS), agricultural drought (MODIS VCI), land surface temperature, flood susceptibility and solar farm suitability for Diyarbakır, Türkiye — produced with Google Earth Engine and an automated ArcGIS Pro (arcpy) pipeline.">
+<meta name="author" content="Oğuzhan Özkılıç">
+<link rel="canonical" href="https://oguzhanozkilic.github.io/projects/diyarbakir-climate-resilience/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Climate-Resilient Diyarbakır – GIS case study">
+<meta property="og:description" content="Diyarbakır got drier while Türkiye got wetter: drought-month share 18.2% → 23.3% vs 22.4% → 17.3%.">
+<meta property="og:url" content="https://oguzhanozkilic.github.io/projects/diyarbakir-climate-resilience/">
+<meta property="og:image" content="https://oguzhanozkilic.github.io/assets/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Climate-Resilient Diyarbakır: Drought, Heat, Flood and Solar GIS Analysis","about":["Drought","Climate risk","GIS","Remote sensing","Urban planning"],"author":{"@type":"Person","name":"Oğuzhan Özkılıç","url":"https://oguzhanozkilic.github.io/"},"datePublished":"2026-12-13","image":"https://oguzhanozkilic.github.io/assets/og-image.jpg","contentLocation":{"@type":"Place","name":"Diyarbakır, Türkiye"},"mainEntityOfPage":"https://oguzhanozkilic.github.io/projects/diyarbakir-climate-resilience/"}
+</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../index.html">Oğuzhan Özkılıç<span>.</span></a>
+<nav><a href="#findings">Findings</a><a href="#sheets">Map sheets</a><a href="#pipeline">Pipeline</a><a href="#data">Data &amp; methods</a></nav>
+</div></header>
+
+<style>
+.head{padding:44px 0 20px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--mute);margin-top:14px}
+.meta b{color:var(--ink)}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:20px;margin:34px 0 10px}
+.big div{border-top:4px solid var(--dry);padding-top:12px}
+.big b{display:block;font:800 34px/1.05 Archivo,sans-serif}.big span{font-size:14px;color:var(--mute)}
+.big div.w{border-color:var(--water)}
+</style>
+<main>
+<section class="wrap head">
+<p class="kind">Analysis + pipeline · Planning studio, Gazi University · 2026</p>
+<h1>Diyarbakır got drier while Türkiye got wetter</h1>
+<p style="font-size:19px" class="mute">A province-wide climate risk analysis for a 2050 climate-resilient city scenario: drought, surface heat, flood susceptibility and solar farm suitability across 15,000 km², produced by one automated ArcGIS Pro pipeline.</p>
+<div class="meta"><span><b>Area</b> Diyarbakır province, Türkiye</span><span><b>Scale</b> 1:100,000 with urban zoom insets</span><span><b>Tools</b> Google Earth Engine, ArcGIS Pro (arcpy)</span><span><b>Team</b> 5 students</span></div>
+<div class="big" id="findings">
+<div><b>18.2% → 23.3%</b><span>share of drought months in Diyarbakır, 1986–2005 vs 2006–2025 (SPI)</span></div>
+<div class="w"><b>22.4% → 17.3%</b><span>same measure for Türkiye as a whole: the opposite direction</span></div>
+<div><b>68%</b><span>of the province extremely dry in 2021 (SPI-12 ≤ −2.0), the driest year in two decades</span></div>
+<div><b>52.6 °C</b><span>mean summer land surface temperature in Bağlar district (Landsat, 2021–2025)</span></div>
+</div>
+</section>
+
+<style>
+.cmp{position:relative;max-width:900px;margin:0 auto;border-radius:10px;overflow:hidden;background:var(--panel);user-select:none;touch-action:pan-y}
+.cmp img{width:100%}.cmp .after{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}
+.cmp .bar{position:absolute;top:0;bottom:0;left:50%;width:3px;background:var(--dry);transform:translateX(-1px);pointer-events:none}
+.cmp .lab{position:absolute;top:12px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;padding:4px 10px;border-radius:4px}
+.cmpctl{max-width:900px;margin:14px auto 0;display:flex;gap:14px;align-items:center}
+.cmpctl input{flex:1;accent-color:var(--dry);height:44px}
+</style>
+<section class="band"><div class="wrap">
+<h2>2008 vs 2021: two drought years, one widening dry core</h2>
+<p>Drag the slider to compare the 12-month Standardized Precipitation Index (SPI-12) in the two driest recent years. In 2008 the extreme deficit sat in the south (Çınar, Bismil). By 2021 it had spread over almost the whole province, including the city of Diyarbakır, where most of the population lives.</p>
+<div class="cmp" id="cmp">
+<img src="../../assets/img/diyarbakir/map-spi12-2008.webp" width="1166" height="1248" alt="SPI-12 drought map of Diyarbakır province for 2008">
+<img class="after" id="after" src="../../assets/img/diyarbakir/map-spi12-2021.webp" width="1166" height="1248" alt="SPI-12 drought map of Diyarbakır province for 2021">
+<div class="bar" id="bar"></div>
+<span class="lab" style="left:12px">2008</span><span class="lab" style="right:12px">2021</span>
+</div>
+<div class="cmpctl"><label for="slide" class="small mute">2008</label><input id="slide" type="range" min="0" max="100" value="50" aria-label="Compare 2008 and 2021 drought maps"><span class="small mute">2021</span></div>
+<p class="small mute" style="margin:12px auto 0;max-width:900px">Darker brown = stronger rainfall deficit (WMO SPI classes). District bars show people living in extremely or severely dry areas. Data: CHIRPS monthly rainfall, 1991–2020 reference period.</p>
+</div></section>
+
+<style>
+.sheets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:28px}
+.sheet button{all:unset;cursor:zoom-in;display:block;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.sheet button:hover{border-color:var(--dry)}.sheet button:focus-visible{outline:3px solid var(--dry)}
+.sheet h3{margin:14px 0 6px}.sheet p{font-size:15px;margin:0 0 6px}
+.sheet .how{font-size:14px;color:var(--mute)}
+dialog{border:0;padding:0;max-width:96vw;max-height:96vh;background:var(--bg);border-radius:8px}
+dialog::backdrop{background:rgb(0 0 0/.8)}
+dialog img{max-height:88vh;width:auto}
+dialog .close{position:absolute;top:8px;right:8px;min-width:44px;min-height:44px;border:0;border-radius:6px;background:var(--ink);color:var(--bg);font:700 15px Inter,sans-serif;cursor:pointer}
+</style>
+<section class="band" id="sheets"><div class="wrap">
+<h2>Analysis sheets</h2>
+<p class="mute">Each sheet is built to be read without a presenter: how to read it, data, what it measures, why it matters for planning, step-by-step method, full legend with area and population per class, and a written finding. Click a sheet to open it full size. The first four are English editions regenerated from the same pipeline; the rest are shown in the original Turkish.</p>
+<div class="sheets" id="sheetlist"></div>
+</div></section>
+
+<style>
+.steps{display:grid;gap:14px;counter-reset:s;margin:28px 0}
+.steps div{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;align-items:start;background:var(--panel);border-radius:8px;padding:16px 18px}
+.steps div::before{counter-increment:s;content:counter(s);font:800 28px/1 Archivo,sans-serif;color:var(--dry)}
+.steps b{display:block}
+.role{border-left:4px solid var(--water);padding:6px 0 6px 18px;margin:30px 0 0}
+</style>
+<section class="band" id="pipeline"><div class="wrap">
+<h2>The pipeline behind the sheets</h2>
+<p>A studio-scale province needs dozens of consistent maps, and they keep changing as the plan evolves. Instead of styling each map by hand, I built the workflow as scripts, so a change in data or method re-renders every sheet the same way.</p>
+<div class="steps">
+<div><span><b>Pre-process rasters in Google Earth Engine</b>CHIRPS rainfall → SPI-3/6/12; MODIS NDVI → Vegetation Condition Index; Landsat 8–9 → summer surface temperature; GHSL built-up and population; ESA WorldCover. Exported as GeoTIFF.</span></div>
+<div><span><b>Build one clean data pool</b>An arcpy script loads every input into a single file geodatabase in one coordinate system (WGS 84 / UTM 37N, EPSG:32637): administrative boundaries, protected large plains (Law 5403), old regional plan decisions, 100 m population grid.</span></div>
+<div><span><b>Run the analyses</b>Each analysis is its own script writing to a separate results geodatabase: classification, multi-criteria suitability, Getis-Ord Gi* hot spots, composite hazard index, trend scenario of urban growth to 2050.</span></div>
+<div><span><b>Render the sheets from one template</b>A single <code>pafta()</code> function lays out every A3 sheet in ArcGIS Pro: legend table with hectares, % of province and resident population per class, district bar chart, five automatically chosen zoom insets, method steps, finding and references. Exported as PNG and print-ready PDF.</span></div>
+<div><span><b>Re-run on demand</b>Scripts are run from the ArcGIS Pro notebook with a one-line loader, so the whole set can be regenerated after any change in data or instructor feedback.</span></div>
+</div>
+<p class="role"><b>My role.</b> This was a five-person studio group (İklim Dirençli Kent Senaryosu, ŞBP 4007 Planning Studio, Gazi University). The analysis sheets on this page were produced with the scripted ArcGIS Pro pipeline described above.</p>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:36px}
+.two ul{padding-left:18px;margin:0}.two li{margin-bottom:8px;font-size:15px}
+</style>
+<section class="band" id="data"><div class="wrap two">
+<div><h2>Data</h2><ul>
+<li>CHIRPS v2 monthly precipitation, 0.05° (Funk et al., 2015), 1990–2025</li>
+<li>NASA MODIS MOD13Q1 NDVI, 250 m, April–May, 2001–2025</li>
+<li>USGS Landsat 8–9 Collection 2 Level-2 surface temperature, 30 m, June–August 2021–2025</li>
+<li>Global Solar Atlas (PVOUT, GHI), World Bank / Solargis</li>
+<li>Copernicus GLO-30 DEM; ESA WorldCover 2021; GHSL built-up and population</li>
+<li>Official: large plain protection areas (Law 5403), 1:100,000 regional plan (ÇDP), General Directorate of Mapping topographic base</li>
+</ul></div>
+<div><h2>Methods</h2><ul>
+<li>Meteorological drought: Standardized Precipitation Index (McKee et al., 1993), WMO (2012) classes</li>
+<li>Agricultural drought: Vegetation Condition Index (Kogan, 1995), drought year = VCI &lt; 35</li>
+<li>Urban heat: surface temperature classes (Chen et al., 2006) and Getis-Ord Gi* hot spots at 99% confidence (Getis &amp; Ord, 1992)</li>
+<li>Solar farm suitability: GIS multi-criteria decision analysis (Malczewski, 1999; Uyan, 2013) — constraints plus weighted factors, PVOUT 35%, slope 20%, land cover 20%, aspect 15%, road distance 10%</li>
+<li>Composite climate hazard: equal-weight index of heat days, agricultural drought and flood susceptibility (OECD/JRC, 2008; IPCC AR6 hazard definition)</li>
+</ul></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+<div><h2>Need a spatial analysis like this?</h2><p>Climate risk, suitability modelling, automated map production.</p></div>
+<div><p><a href="mailto:contact.oguzhanozkilic@gmail.com">contact.oguzhanozkilic@gmail.com</a></p><p><a href="../../index.html">← All projects</a></p><p><a href="https://github.com/oguzhanozkilic">github.com/oguzhanozkilic</a></p></div>
+</div></footer>
+
+<dialog id="dlg"><button class="close" id="close">Close</button><img id="dimg" alt=""></dialog>
+
+<script>
+{
+const S=[
+["en-spi12-2021","Meteorological drought 2021 (SPI-12)","12-month Standardized Precipitation Index for 2021, WMO drought classes.","2021 was the driest year of the last two decades (province mean SPI-12 ≈ −1.8); 68% of the province was extremely dry, and the deficit was largest in the southern districts."],
+["agricultural-drought-vci","Agricultural drought frequency (VCI)","Share of years 2001–2025 in which vegetation was under drought stress (VCI < 35).","Dry-farmed land and pastures in the north and west (Çüngüş, Kulp, Hani, Lice, Çermik) are hit most often; the irrigated Tigris plains are buffered by irrigation."],
+["solar-suitability","Solar farm land suitability","Five-class suitability after excluding protected plains, settlements, water, forest and slopes over 10%.","Almost half of the very-high-suitability land lies in Çınar on the Karacadağ foothills — solar can grow without taking irrigated farmland. Mean PVOUT 1,667 kWh/kWp."],
+["composite-climate-hazard","Composite climate hazard","Equal-weight combination of extreme heat days, agricultural drought and flood susceptibility.","Highest district averages: Yenişehir 3.4, Bismil 3.3, Sur 3.1 on a 1–5 scale; 80% of residents live in the moderate class."],
+["land-surface-temperature","Summer surface temperature and heat island · Turkish original","Landsat surface temperature, June–August median 2021–2025, with Getis-Ord Gi* hot spots.","The city is not hotter than its bare, dry rural ring by day (47.4 °C vs 49.7 °C); the real problem is the gap inside the city, with Bağlar at 52.6 °C."],
+["flood-susceptibility","Flood susceptibility · Turkish original","Five-class flood susceptibility from terrain, stream proximity and valley floors.","High and very high susceptibility covers only 3% of the province, yet about 20,300 people live there — concentrated on the flat Tigris valley floors around Bismil, Yenişehir and Sur. The central city sits on a plateau and stays low-risk."],
+["vhi-2021","Vegetation health 2021 · Turkish original","MODIS Vegetation Health Index for the 2021 drought year.","In 2021 stress concentrated in the north (Lice, Hazro, Kocaköy) and west while the irrigated Tigris plains stayed healthy; official statistics recorded barley −62%, red lentil −52% and wheat −44% that year."],
+["cold-air-flow","Cold-air flow paths · Turkish original","Night-time cold-air drainage modelled from terrain and land cover.","The main flow paths gather in the Tigris valley and its tributaries (30,525 ha with flow accumulation above 5,000 ha) — the corridors a 2050 plan should keep unbuilt for ventilation."],
+["ghg-emissions","Greenhouse gas emission distribution · Turkish original","Spatial distribution of 2024 greenhouse gas emissions by source sector.","About 7.51 Mt CO₂e in 2024 (4.2 t per person); road-dominated transport 31%, buildings 21%, industry 20%, agriculture 15%. Emission hot spots (> 3,000 t/km²) cover 47,444 ha where about 903,000 people live."]
+];
+const P="../../assets/img/diyarbakir/";
+document.getElementById('sheetlist').innerHTML=S.map(s=>`<article class="sheet"><button data-src="${P+s[0]}.webp" aria-label="Open full sheet: ${s[1]}"><img src="${P+s[0]}-sm.webp" width="900" height="637" loading="lazy" alt="Analysis sheet: ${s[1]}, Diyarbakır"></button><h3>${s[1]}</h3><p class="how">${s[2]}</p><p><b>Finding:</b> ${s[3]}</p></article>`).join('');
+const dlg=document.getElementById('dlg'),dimg=document.getElementById('dimg');
+document.getElementById('sheetlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dimg.src=b.dataset.src;dimg.alt=b.getAttribute('aria-label');try{dlg.showModal()}catch(_){window.location.href=b.dataset.src}});
+document.getElementById('close').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+const after=document.getElementById('after'),bar=document.getElementById('bar'),sl=document.getElementById('slide'),cmp=document.getElementById('cmp');
+const set=v=>{v=Math.max(0,Math.min(100,v));after.style.clipPath=`inset(0 0 0 ${v}%)`;bar.style.left=v+'%';sl.value=v};
+sl.addEventListener('input',()=>set(+sl.value));
+let drag=false;const mv=e=>{const r=cmp.getBoundingClientRect();set((e.clientX-r.left)/r.width*100)};
+cmp.addEventListener('pointerdown',e=>{drag=true;mv(e)});window.addEventListener('pointermove',e=>{if(drag)mv(e)});window.addEventListener('pointerup',()=>drag=false);
+}
+</script>
+</body>
+</html>
