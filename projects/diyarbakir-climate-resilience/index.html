@@ -17,6 +17,7 @@
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="../../assets/style.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Article","headline":"Climate-Resilient Diyarbakır: Drought, Heat, Flood and Solar GIS Analysis","about":["Drought","Climate risk","GIS","Remote sensing","Urban planning"],"author":{"@type":"Person","name":"Oğuzhan Özkılıç","url":"https://oguzhanozkilic.github.io/"},"datePublished":"2026-12-13","image":"https://oguzhanozkilic.github.io/assets/og-image.jpg","contentLocation":{"@type":"Place","name":"Diyarbakır, Türkiye"},"mainEntityOfPage":"https://oguzhanozkilic.github.io/projects/diyarbakir-climate-resilience/"}
@@ -29,7 +30,7 @@
 </div></header>
 
 <style>
-.head{padding:44px 0 20px}
+.head{padding-top:44px;padding-bottom:20px}
 .meta{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--mute);margin-top:14px}
 .meta b{color:var(--ink)}
 .big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:20px;margin:34px 0 10px}
@@ -43,13 +44,45 @@
 <h1>Diyarbakır got drier while Türkiye got wetter</h1>
 <p style="font-size:19px" class="mute">A province-wide climate risk analysis for a 2050 climate-resilient city scenario: drought, surface heat, flood susceptibility and solar farm suitability across 15,000 km², produced by one automated ArcGIS Pro pipeline.</p>
 <div class="meta"><span><b>Area</b> Diyarbakır province, Türkiye</span><span><b>Scale</b> 1:100,000 with urban zoom insets</span><span><b>Tools</b> Google Earth Engine, ArcGIS Pro (arcpy)</span><span><b>Team</b> 5 students</span></div>
-<div class="big" id="findings">
+<div class="big rv d1" id="findings">
 <div><b>18.2% → 23.3%</b><span>share of drought months in Diyarbakır, 1986–2005 vs 2006–2025 (SPI)</span></div>
 <div class="w"><b>22.4% → 17.3%</b><span>same measure for Türkiye as a whole: the opposite direction</span></div>
 <div><b>68%</b><span>of the province extremely dry in 2021 (SPI-12 ≤ −2.0), the driest year in two decades</span></div>
 <div><b>52.6 °C</b><span>mean summer land surface temperature in Bağlar district (Landsat, 2021–2025)</span></div>
 </div>
 </section>
+
+<style>
+.mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+#map{height:min(70vh,560px);min-height:380px;background:#e9eef1}
+.mside{padding:18px;display:flex;flex-direction:column;gap:14px;background:var(--bg);border-left:1px solid var(--line)}
+.lyr{display:flex;flex-wrap:wrap;gap:8px}
+.lyr button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;text-align:left;flex:1 1 100%}
+.lyr button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lgd .ramp{height:12px;border-radius:3px;margin:6px 0 4px}
+.lgd .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.dinfo h3{margin:0 0 6px}.dinfo dl{display:grid;grid-template-columns:auto auto;gap:4px 12px;margin:0;font-size:14px}.dinfo dt{color:var(--mute)}.dinfo dd{margin:0;text-align:right;font-weight:600}
+.leaflet-container{font-family:Inter,sans-serif}
+.leaflet-tooltip.dt{font-weight:600;font-size:13px}
+@media(max-width:860px){.mapwrap{grid-template-columns:1fr}.mside{border-left:0;border-top:1px solid var(--line)}.lyr button{flex:1 1 auto}}
+</style>
+<section class="band" id="map-explorer"><div class="wrap">
+<h2 class="rv">Explore the data</h2>
+<p class="mute rv">An interactive web version of three layers from the analysis. Pan, zoom, switch layers and click a district for its numbers.</p>
+<div class="mapwrap rv d1">
+<div id="map" role="region" aria-label="Interactive map of Diyarbakır province"></div>
+<div class="mside">
+<div class="lyr" role="group" aria-label="Map layer">
+<button id="b-drought" aria-pressed="true">Agricultural drought frequency</button>
+<button id="b-heat" aria-pressed="false">Extreme heat days</button>
+<button id="b-gap" aria-pressed="false">Climate-justice gap by district</button>
+</div>
+<div class="lgd" id="lgd"></div>
+<div class="dinfo" id="dinfo"><p class="small mute">Click a district on the map.</p></div>
+<p class="small mute" style="margin-top:auto">Data: NASA MODIS (VCI, 2001–2025), ECMWF ERA5-Land heat days &gt; 35 °C (2015–2024), GHSL 2020 population, district boundaries. Base map © OpenStreetMap contributors © CARTO.</p>
+</div>
+</div>
+</div></section>
 
 <style>
 .cmp{position:relative;max-width:900px;margin:0 auto;border-radius:10px;overflow:hidden;background:var(--panel);user-select:none;touch-action:pan-y}
@@ -60,9 +93,9 @@
 .cmpctl input{flex:1;accent-color:var(--dry);height:44px}
 </style>
 <section class="band"><div class="wrap">
-<h2>2008 vs 2021: two drought years, one widening dry core</h2>
+<h2 class="rv">2008 vs 2021: two drought years, one widening dry core</h2>
 <p>Drag the slider to compare the 12-month Standardized Precipitation Index (SPI-12) in the two driest recent years. In 2008 the extreme deficit sat in the south (Çınar, Bismil). By 2021 it had spread over almost the whole province, including the city of Diyarbakır, where most of the population lives.</p>
-<div class="cmp" id="cmp">
+<div class="cmp rv" id="cmp">
 <img src="../../assets/img/diyarbakir/map-spi12-2008.webp" width="1166" height="1248" alt="SPI-12 drought map of Diyarbakır province for 2008">
 <img class="after" id="after" src="../../assets/img/diyarbakir/map-spi12-2021.webp" width="1166" height="1248" alt="SPI-12 drought map of Diyarbakır province for 2021">
 <div class="bar" id="bar"></div>
@@ -84,7 +117,7 @@ dialog img{max-height:88vh;width:auto}
 dialog .close{position:absolute;top:8px;right:8px;min-width:44px;min-height:44px;border:0;border-radius:6px;background:var(--ink);color:var(--bg);font:700 15px Inter,sans-serif;cursor:pointer}
 </style>
 <section class="band" id="sheets"><div class="wrap">
-<h2>Analysis sheets</h2>
+<h2 class="rv">Analysis sheets</h2>
 <p class="mute">Each sheet is built to be read without a presenter: how to read it, data, what it measures, why it matters for planning, step-by-step method, full legend with area and population per class, and a written finding. Click a sheet to open it full size. The first four are English editions regenerated from the same pipeline; the rest are shown in the original Turkish.</p>
 <div class="sheets" id="sheetlist"></div>
 </div></section>
@@ -97,7 +130,7 @@ dialog .close{position:absolute;top:8px;right:8px;min-width:44px;min-height:44px
 .agrid span{display:block;font-size:13px;line-height:1.35;padding:7px 9px 9px}
 </style>
 <section class="band atlas" id="atlas"><div class="wrap">
-<h2>Full atlas · 33 analysis sheets</h2>
+<h2 class="rv">Full atlas · 33 analysis sheets</h2>
 <p class="mute">Every analysis sheet the pipeline produced for the studio, grouped by theme. Turkish originals; click any sheet to open it full size.</p>
 <div id="atlaslist"></div>
 </div></section>
@@ -110,8 +143,29 @@ dialog .close{position:absolute;top:8px;right:8px;min-width:44px;min-height:44px
 .role{border-left:4px solid var(--water);padding:6px 0 6px 18px;margin:30px 0 0}
 </style>
 <section class="band" id="pipeline"><div class="wrap">
-<h2>The pipeline behind the sheets</h2>
+<h2 class="rv">The pipeline behind the sheets</h2>
 <p>A studio-scale province needs dozens of consistent maps, and they keep changing as the plan evolves. Instead of styling each map by hand, I built the workflow as scripts, so a change in data or method re-renders every sheet the same way.</p>
+<style>
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:30px 0 8px;position:relative}
+.flow::before{content:"";position:absolute;left:10%;right:10%;top:27px;height:3px;background:var(--line)}
+.flow::after{content:"";position:absolute;left:10%;top:27px;height:3px;width:0;background:var(--dry);transition:width 2.2s cubic-bezier(.4,0,.2,1)}
+.flow.in::after{width:80%}
+.flow::before,.flow::after{z-index:0}
+.flow div{position:relative;z-index:1;text-align:center;font-size:14px;font-weight:600;padding:0 6px}
+.flow i{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 10px;border-radius:50%;background:var(--bg);border:3px solid var(--line);font:800 18px Archivo,sans-serif;font-style:normal;color:var(--mute);transition:border-color .4s,color .4s,background .4s}
+.flow.in i{border-color:var(--dry);color:var(--dry)}
+.flow.in div:nth-child(1) i{transition-delay:.1s}.flow.in div:nth-child(2) i{transition-delay:.6s}.flow.in div:nth-child(3) i{transition-delay:1.1s}.flow.in div:nth-child(4) i{transition-delay:1.6s}.flow.in div:nth-child(5) i{transition-delay:2.1s}
+.flow small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:2px}
+@media(max-width:700px){.flow{grid-template-columns:1fr;gap:14px}.flow::before,.flow::after{display:none}.flow div{display:grid;grid-template-columns:56px 1fr;gap:12px;text-align:left;align-items:center}.flow i{margin:0;grid-row:span 2}.flow small{grid-column:2;margin-top:-4px}}
+@media (prefers-reduced-motion:reduce){.flow::after{width:80%;transition:none}.flow i{border-color:var(--dry);color:var(--dry)}}
+</style>
+<div class="flow rv" aria-hidden="true">
+<div><i>1</i>Open data<small>CHIRPS, MODIS, Landsat, GHSL</small></div>
+<div><i>2</i>Earth Engine<small>indices &amp; composites</small></div>
+<div><i>3</i>Data pool<small>one CRS, one geodatabase</small></div>
+<div><i>4</i>Analyses<small>30+ arcpy scripts</small></div>
+<div><i>5</i>Sheets &amp; web<small>A3 PNG/PDF, this site</small></div>
+</div>
 <div class="steps">
 <div><span><b>Pre-process rasters in Google Earth Engine</b>CHIRPS rainfall → SPI-3/6/12; MODIS NDVI → Vegetation Condition Index; Landsat 8–9 → summer surface temperature; GHSL built-up and population; ESA WorldCover. Exported as GeoTIFF.</span></div>
 <div><span><b>Build one clean data pool</b>An arcpy script loads every input into a single file geodatabase in one coordinate system (WGS 84 / UTM 37N, EPSG:32637): administrative boundaries, protected large plains (Law 5403), old regional plan decisions, 100 m population grid.</span></div>
@@ -127,7 +181,7 @@ dialog .close{position:absolute;top:8px;right:8px;min-width:44px;min-height:44px
 .two ul{padding-left:18px;margin:0}.two li{margin-bottom:8px;font-size:15px}
 </style>
 <section class="band" id="data"><div class="wrap two">
-<div><h2>Data</h2><ul>
+<div><h2 class="rv">Data</h2><ul>
 <li>CHIRPS v2 monthly precipitation, 0.05° (Funk et al., 2015), 1990–2025</li>
 <li>NASA MODIS MOD13Q1 NDVI, 250 m, April–May, 2001–2025</li>
 <li>USGS Landsat 8–9 Collection 2 Level-2 surface temperature, 30 m, June–August 2021–2025</li>
@@ -135,7 +189,7 @@ dialog .close{position:absolute;top:8px;right:8px;min-width:44px;min-height:44px
 <li>Copernicus GLO-30 DEM; ESA WorldCover 2021; GHSL built-up and population</li>
 <li>Official: large plain protection areas (Law 5403), 1:100,000 regional plan (ÇDP), General Directorate of Mapping topographic base</li>
 </ul></div>
-<div><h2>Methods</h2><ul>
+<div><h2 class="rv">Methods</h2><ul>
 <li>Meteorological drought: Standardized Precipitation Index (McKee et al., 1993), WMO (2012) classes</li>
 <li>Agricultural drought: Vegetation Condition Index (Kogan, 1995), drought year = VCI &lt; 35</li>
 <li>Urban heat: surface temperature classes (Chen et al., 2006) and Getis-Ord Gi* hot spots at 99% confidence (Getis &amp; Ord, 1992)</li>
@@ -189,5 +243,37 @@ let drag=false;const mv=e=>{const r=cmp.getBoundingClientRect();set((e.clientX-r
 cmp.addEventListener('pointerdown',e=>{drag=true;mv(e)});window.addEventListener('pointermove',e=>{if(drag)mv(e)});window.addEventListener('pointerup',()=>drag=false);
 }
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const D="../../assets/data/diyarbakir/";
+const B={drought:[[37.45741,39.07069],[38.76319,41.4108]],heat:[[37.45308,39.06786],[38.76769,41.42145]]};
+const L_={drought:{t:"Agricultural drought frequency",u:"% of years 2001–2025 with VCI < 35",c:["#FCF3C2","#FCD37F","#FFAA00","#E60000","#730000"],a:"4%",b:"60%+"},
+ heat:{t:"Extreme heat days",u:"days per year above 35 °C, 2015–2024 mean",c:["#FFFFB2","#FECC5C","#FD8D3C","#F03B20","#BD0026"],a:"0",b:"90"},
+ gap:{t:"Climate-justice gap",u:"share of residents living where climate hazard and social vulnerability are both in the top third",c:["#F2F0F7","#CBC9E2","#9E9AC8","#756BB1","#54278F"],a:"0%",b:"36%"}};
+if(window.L){
+const map=L.map('map',{scrollWheelZoom:false,zoomSnap:.25}).fitBounds(B.drought,{padding:[10,10]});
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'&copy; OpenStreetMap contributors &copy; CARTO',subdomains:'abcd',maxZoom:14}).addTo(map);
+map.on('click',()=>map.scrollWheelZoom.enable());
+const ov={drought:L.imageOverlay(D+'drought.webp',B.drought,{opacity:.85}),heat:L.imageOverlay(D+'heat.webp',B.heat,{opacity:.85})};
+const gcol=v=>v==null?'#ccc':L_.gap.c[Math.min(4,Math.floor(v/7.2))];
+let gj,cur='drought',sel=null;
+const style=f=>cur==='gap'?{color:'#2b2b2b',weight:1,fillColor:gcol(f.properties.gap),fillOpacity:.8}:{color:'#2b2b2b',weight:1,fillOpacity:0};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const info=p=>{document.getElementById('dinfo').innerHTML=`<h3>${esc(p.name)}</h3><dl><dt>Population (2020)</dt><dd>${(+p.pop).toLocaleString('en-US')}</dd><dt>Area</dt><dd>${(+p.area_km2).toLocaleString('en-US')} km²</dd><dt>Drought frequency</dt><dd>${esc(p.drought)}% of years</dd><dt>Heat days &gt; 35 °C</dt><dd>${esc(p.hot)} / year</dd><dt>Climate-justice gap</dt><dd>${p.gap==null?'–':esc(p.gap)+'%'}</dd><dt>Residents in gap</dt><dd>${p.gap_pop==null?'–':(+p.gap_pop).toLocaleString('en-US')}</dd></dl>`};
+const lg=()=>{const l=L_[cur];document.getElementById('lgd').innerHTML=`<b>${l.t}</b><div class="ramp" style="background:linear-gradient(90deg,${l.c.join(',')})"></div><div class="ends"><span>${l.a}</span><span>${l.b}</span></div><p class="small mute" style="margin:4px 0 0">${l.u}</p>`};
+const set=k=>{cur=k;for(const x of ['drought','heat'])map.hasLayer(ov[x])&&map.removeLayer(ov[x]);if(ov[k])ov[k].addTo(map).bringToBack();
+ document.querySelectorAll('.lyr button').forEach(b=>b.setAttribute('aria-pressed',b.id==='b-'+k));gj&&gj.setStyle(style);sel&&sel.setStyle({weight:3});lg()};
+fetch(D+'districts.geojson').then(r=>r.json()).then(js=>{
+ gj=L.geoJSON(js,{style,onEachFeature:(f,l)=>{l.bindTooltip(f.properties.name,{sticky:true,className:'dt'});
+  l.on('mouseover',()=>l.setStyle({weight:3}));l.on('mouseout',()=>{if(l!==sel)l.setStyle({weight:1})});
+  l.on('click',e=>{L.DomEvent.stopPropagation(e);sel&&sel.setStyle({weight:1});sel=l;l.setStyle({weight:3});info(f.properties)})}}).addTo(map);
+ set(cur)}).catch(()=>{document.getElementById('dinfo').innerHTML='<p class="small mute">District data could not be loaded.</p>'});
+for(const k of ['drought','heat','gap'])document.getElementById('b-'+k).addEventListener('click',()=>set(k));
+lg();
+}else{document.getElementById('map').innerHTML='<p style="padding:20px">The interactive map could not load.</p>'}
+}
+</script>
+<script src="../../assets/site.js"></script>
 </body>
 </html>

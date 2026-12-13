@@ -13,6 +13,7 @@
 <meta property="og:description" content="Geospatial pipelines and climate analyses: ArcGIS Pro automation, Google Earth Engine, PostGIS.">
 <meta property="og:url" content="https://oguzhanozkilic.github.io/">
 <meta property="og:image" content="https://oguzhanozkilic.github.io/assets/og-image.jpg">
+<meta name="theme-color" content="#0b4f6c">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,7 +30,7 @@
 </div></header>
 
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:center;padding:48px 0 56px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:center;padding-top:48px;padding-bottom:56px}
 .hero .lead{font-size:19px;color:var(--mute)}
 .hero figure{margin:0;background:var(--panel);border-radius:12px;overflow:hidden}
 .hero figcaption{font-size:13px;color:var(--mute);padding:10px 14px}
@@ -41,33 +42,37 @@
 </style>
 <main>
 <section class="wrap hero">
-<div>
+<div class="rv">
 <p class="kind">Urban planner · GIS specialist · Ankara, Türkiye</p>
 <h1>I turn open spatial data into planning decisions.</h1>
 <p class="lead">Reproducible geospatial pipelines and climate risk analyses, built with ArcGIS Pro (arcpy), Google Earth Engine, QGIS and PostGIS, and grounded in planning regulation and peer-reviewed methods.</p>
 <div class="stats">
-<div><b>33</b><span>automated analysis sheets, one province</span></div>
-<div><b>~6,000</b><span>US census tracts scored</span></div>
-<div><b>10+</b><span>open datasets integrated</span></div>
+<div><b data-n="33">33</b><span>automated analysis sheets, one province</span></div>
+<div><b data-n="6000" data-p="~">~6,000</b><span>US census tracts scored</span></div>
+<div><b data-n="10" data-s="+">10+</b><span>open datasets integrated</span></div>
 </div>
 <a class="btn" href="projects/diyarbakir-climate-resilience/index.html">See the Diyarbakır case study</a><a class="btn alt" href="#contact">Get in touch</a>
 </div>
-<figure>
-<img src="assets/img/diyarbakir/map-spi12-2021-en.webp" width="1166" height="1248" alt="Map of Diyarbakır province showing the 12-month Standardized Precipitation Index for 2021; most of the province is classed as extremely dry" fetchpriority="high">
-<figcaption>Meteorological drought (SPI-12) in Diyarbakır, 2021: 68% of the province was extremely dry.</figcaption>
+<figure class="rv d2">
+<div class="tl" role="img" aria-label="Time-lapse of meteorological drought (SPI-12) in Diyarbakır: the dry core spreads from the south in 2008 to almost the whole province in 2021">
+<img src="assets/img/diyarbakir/hero-2008.webp" width="1166" height="780" alt="" fetchpriority="high">
+<img class="b" src="assets/img/diyarbakir/hero-2021.webp" width="1166" height="780" alt="">
+<div class="yr"><span>2008</span><span>2021</span></div><div class="bar"></div>
+</div>
+<figcaption>Meteorological drought (SPI-12) in Diyarbakır, 2008 → 2021: the extreme rainfall deficit spread from the south to 68% of the province.</figcaption>
 </figure>
 </section>
 
 <section class="band" id="pipelines"><div class="wrap">
-<h2>Pipelines</h2>
+<h2 class="rv">Pipelines</h2>
 <p class="mute">End-to-end workflows: raw open data in, analysis-ready layers and finished map sheets out, with every step scripted so it can be re-run.</p>
 <div class="grid">
-<a class="card" href="projects/diyarbakir-climate-resilience/index.html#pipeline">
+<a class="card rv" href="projects/diyarbakir-climate-resilience/index.html#pipeline">
 <div class="pic"><img src="assets/img/diyarbakir/composite-climate-hazard-sm.webp" alt="Automatically generated A3 analysis sheet of composite climate hazard for Diyarbakır" loading="lazy" width="900" height="637"></div>
 <div class="body"><span class="kind">Pipeline · ArcGIS Pro automation</span><h3>Automated climate-analysis map production</h3>
 <p>One arcpy pipeline builds a single-CRS data pool, runs 30+ analyses and exports 33 print-ready A3 sheets with legends, district charts and zoom insets.</p>
 <div class="tags"><span>arcpy</span><span>Google Earth Engine</span><span>File geodatabase</span><span>EPSG:32637</span></div></div></a>
-<div class="card soon">
+<div class="card soon rv d1">
 <div class="pic">Case study in preparation</div>
 <div class="body"><span class="kind">Pipeline · PropTech</span><h3>US real estate investment scoring</h3>
 <p>Census ACS data for ~6,000 tracts in five states, merged with FEMA flood hazard zones in PostGIS to produce a flood-adjusted investment score.</p>
@@ -76,15 +81,15 @@
 </div></section>
 
 <section class="band" id="analyses"><div class="wrap">
-<h2>Analyses</h2>
+<h2 class="rv">Analyses</h2>
 <p class="mute">Spatial analyses for planning studios and real sites, each written up as problem → data → method → finding.</p>
 <div class="grid">
-<a class="card" href="projects/diyarbakir-climate-resilience/index.html">
+<a class="card rv" href="projects/diyarbakir-climate-resilience/index.html">
 <div class="pic"><img src="assets/img/diyarbakir/agricultural-drought-vci-sm.webp" alt="Agricultural drought frequency map of Diyarbakır based on the Vegetation Condition Index" loading="lazy" width="900" height="637"></div>
 <div class="body"><span class="kind">Analysis · Climate risk</span><h3>Climate-resilient Diyarbakır: drought, heat, flood and solar</h3>
 <p>Province-wide drought trend against Türkiye, agricultural drought, surface heat, flood susceptibility and solar farm suitability for a 2050 plan.</p>
 <div class="tags"><span>SPI</span><span>VCI</span><span>Landsat LST</span><span>MCDA</span></div></div></a>
-<div class="card soon">
+<div class="card soon rv d1">
 <div class="pic">Case study in preparation</div>
 <div class="body"><span class="kind">Analysis · Public health</span><h3>Pandemic-resilient Bolu</h3>
 <p>AHP + weighted linear combination of facility access, green space and density to locate primary-care gaps across 38 neighbourhoods.</p>
@@ -100,12 +105,12 @@
 </style>
 <section class="band" id="about"><div class="wrap about">
 <div>
-<h2>About</h2>
+<h2 class="rv">About</h2>
 <p>I'm a final-year City and Regional Planning student at Gazi University in Ankara, specialising in GIS and spatial data analysis. My edge is combining planning knowledge (zoning law, land-value capture, regional plans) with the technical side of GIS.</p>
 <p>I work as a data architect: I design the data model and the analysis chain, choose methods that are accepted in the literature and by official institutions, and automate the repetitive parts so results can be reproduced and updated.</p>
 <p>I also worked in a municipal planning department (Kestel Municipality, Bursa) on land-value capture (DAP) calculations.</p>
 </div>
-<div class="skills">
+<div class="skills rv d1">
 <div><b>Desktop GIS</b>ArcGIS Pro, arcpy, QGIS</div>
 <div><b>Remote sensing</b>Google Earth Engine, Landsat, Sentinel-2, MODIS, CHIRPS</div>
 <div><b>Data engineering</b>Python, GeoPandas, PostgreSQL/PostGIS, SQL</div>
@@ -121,5 +126,6 @@
 <p><b>GitHub</b><br><a href="https://github.com/oguzhanozkilic">github.com/oguzhanozkilic</a></p>
 <p><b>Location</b><br>Ankara, Türkiye</p></div>
 </div></footer>
+<script src="assets/site.js"></script>
 </body>
 </html>

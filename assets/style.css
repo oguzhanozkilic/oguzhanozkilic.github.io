@@ -34,3 +34,26 @@ a.card:hover{border-color:var(--dry)}
 .tags span{font-size:13px;background:var(--panel);border-radius:4px;padding:2px 8px}
 .card.soon{opacity:.75}.card.soon .pic{display:grid;place-items:center;color:var(--mute);font-weight:600}
 .kind{font-size:13px;font-weight:700;color:var(--dry)}
+
+/* motion: reveal on scroll */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}
+.card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s}
+a.card:hover{transform:translateY(-4px);box-shadow:0 14px 34px -18px rgb(0 0 0/.35)}
+.card .pic img{transition:transform .6s ease}a.card:hover .pic img{transform:scale(1.04)}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}}
+
+/* hero time-lapse */
+.tl{position:relative;aspect-ratio:1166/780;background:var(--panel);border-radius:12px;overflow:hidden}
+.tl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tl .b{animation:tlx 9s ease-in-out infinite}
+@keyframes tlx{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
+.tl .yr{position:absolute;left:14px;top:12px;font:800 34px/1 Archivo,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--bg) 85%,transparent);padding:6px 12px;border-radius:8px}
+.tl .yr span{position:absolute;inset:6px 12px;animation:tlx 9s ease-in-out infinite}
+.tl .yr span:first-child{position:static;animation:tly 9s ease-in-out infinite}
+@keyframes tly{0%,38%{opacity:1}50%,88%{opacity:0}100%{opacity:1}}
+.tl .bar{position:absolute;left:0;bottom:0;height:4px;background:var(--dry);animation:tlb 9s linear infinite}
+@keyframes tlb{from{width:0}to{width:100%}}
+@media (prefers-reduced-motion:reduce){.tl .b{opacity:1}.tl .yr span:first-child{opacity:0}.tl .yr span{opacity:1}.tl .bar{display:none}}
+@media(max-width:600px){.top .wrap{flex-wrap:nowrap;min-height:54px}.top nav{flex-wrap:nowrap;overflow-x:auto;gap:14px;scrollbar-width:none}.top nav::-webkit-scrollbar{display:none}.top nav a{white-space:nowrap;font-size:14px;flex:none}.brand{flex:none}}
