@@ -25,7 +25,7 @@
 <body>
 <header class="top"><div class="wrap">
 <a class="brand" href="../../index.html">Oğuzhan Özkılıç<span>.</span></a>
-<nav><a href="#findings">Findings</a><a href="#sheets">Map sheets</a><a href="#pipeline">Pipeline</a><a href="#data">Data &amp; methods</a></nav>
+<nav><a href="#findings">Findings</a><a href="#sheets">Map sheets</a><a href="#atlas">Atlas</a><a href="#pipeline">Pipeline</a><a href="#data">Data &amp; methods</a></nav>
 </div></header>
 
 <style>
@@ -87,6 +87,19 @@ dialog .close{position:absolute;top:8px;right:8px;min-width:44px;min-height:44px
 <h2>Analysis sheets</h2>
 <p class="mute">Each sheet is built to be read without a presenter: how to read it, data, what it measures, why it matters for planning, step-by-step method, full legend with area and population per class, and a written finding. Click a sheet to open it full size. The first four are English editions regenerated from the same pipeline; the rest are shown in the original Turkish.</p>
 <div class="sheets" id="sheetlist"></div>
+</div></section>
+
+<style>
+.atlas h3{margin:30px 0 12px;font-size:18px}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:14px}
+.agrid button{all:unset;cursor:zoom-in;display:block;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--bg)}
+.agrid button:hover{border-color:var(--dry)}.agrid button:focus-visible{outline:3px solid var(--dry)}
+.agrid span{display:block;font-size:13px;line-height:1.35;padding:7px 9px 9px}
+</style>
+<section class="band atlas" id="atlas"><div class="wrap">
+<h2>Full atlas · 33 analysis sheets</h2>
+<p class="mute">Every analysis sheet the pipeline produced for the studio, grouped by theme. Turkish originals; click any sheet to open it full size.</p>
+<div id="atlaslist"></div>
 </div></section>
 
 <style>
@@ -154,6 +167,17 @@ const S=[
 ];
 const P="../../assets/img/diyarbakir/";
 document.getElementById('sheetlist').innerHTML=S.map(s=>`<article class="sheet"><button data-src="${P+s[0]}.webp" aria-label="Open full sheet: ${s[1]}"><img src="${P+s[0]}-sm.webp" width="900" height="637" loading="lazy" alt="Analysis sheet: ${s[1]}, Diyarbakır"></button><h3>${s[1]}</h3><p class="how">${s[2]}</p><p><b>Finding:</b> ${s[3]}</p></article>`).join('');
+const G=[
+["Heat",[["a1","Summer land surface temperature"],["a2","Extreme heat days (over 35 °C)"],["e2","Trend scenario: future extreme heat"],["r4","Building mass and night-time heat load"]]],
+["Drought and vegetation",[["k1_2008","Meteorological drought 2008 (SPI-12)"],["k1_2021","Meteorological drought 2021 (SPI-12)"],["k2_2008","Vegetation health 2008 (VHI)"],["k2_2021","Vegetation health 2021 (VHI)"],["a5","Agricultural drought frequency (VCI)"],["a7","Vegetation density (NDVI)"]]],
+["Flood and composite hazard",[["a3","Flood susceptibility"],["s1","Composite climate hazard"],["a11","Regional plan decisions and climate hazard"]]],
+["Wind and ventilation",[["r1","Wind regime"],["r2","Cool-air production areas"],["r3","Cold-air flow paths"],["r5","Wind farm suitability"],["rs","Ventilation planning recommendations"]]],
+["Carbon",[["c1","Greenhouse gas emissions"],["c2","Emission hot spots and major sources"],["c3","Carbon stock and sinks"],["c4","Carbon cost of urban sprawl"],["cs","Low-carbon planning recommendations"]]],
+["Land use and growth",[["a6","Urban sprawl 1990–2020"],["a9","Land cover and protection status"],["e1","Trend scenario: urban sprawl to 2050"],["s2","Land suitable for development"],["a10","Solar farm land suitability"],["s3","Composite climate potentials"]]],
+["Social vulnerability and climate justice",[["a8","Social vulnerability and climate justice"],["a8-1","Data and classification scheme"],["a8-2","Climate justice in district centres"],["a8-3","Vulnerable areas"]]]];
+const AP="../../assets/img/diyarbakir/atlas/";
+document.getElementById('atlaslist').innerHTML=G.map(g=>`<h3>${g[0]}</h3><div class="agrid">${g[1].map(x=>`<button data-src="${AP+x[0]}.webp" aria-label="Open full sheet: ${x[1]}"><img src="${AP+x[0]}-sm.webp" width="640" height="453" loading="lazy" alt="Analysis sheet: ${x[1]}, Diyarbakır"><span>${x[1]}</span></button>`).join('')}</div>`).join('');
+document.getElementById('atlaslist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=document.getElementById('dlg'),im=document.getElementById('dimg');im.src=b.dataset.src;im.alt=b.getAttribute('aria-label');try{d.showModal()}catch(_){window.location.href=b.dataset.src}});
 const dlg=document.getElementById('dlg'),dimg=document.getElementById('dimg');
 document.getElementById('sheetlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dimg.src=b.dataset.src;dimg.alt=b.getAttribute('aria-label');try{dlg.showModal()}catch(_){window.location.href=b.dataset.src}});
 document.getElementById('close').addEventListener('click',()=>dlg.close());
